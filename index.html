@@ -219,8 +219,9 @@
   <div class="caption" id="rankCaption"></div>
 </div>
 
-</div><!-- /#circuitoPmView -->
-
+<!-- Modales propios de Circuito PM: viven adentro de circuitoPmView para
+     heredar su paleta navy + verde lima (position:fixed no depende de la
+     jerarquía del DOM, así que esto no cambia cómo se ven en pantalla). -->
 <!-- PROGRESS MODAL -->
 <div id="progressOverlay" class="progress-overlay hidden">
   <div class="progress-modal">
@@ -253,6 +254,8 @@
     <div class="bracket-body" id="bracketBody"></div>
   </div>
 </div>
+
+</div><!-- /#circuitoPmView -->
 
 </div><!-- /#appRoot -->
 
