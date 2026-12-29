@@ -50,10 +50,43 @@
 <!-- ============ VISTA NODO (pestaña por default) ============ -->
 <div id="nodoView">
   <div class="header">
-    <h1>🎾 Parejas inscriptas · NODO</h1>
-    <div class="desc">Buscá un torneo de NODO por ID o pegando el link completo de la página pública, y mirá las parejas anotadas, su horario declarado y posibles choques.</div>
+    <h1>🎾 Torneos · NODO</h1>
+    <div class="desc">Elegí un torneo en el calendario para ver las parejas inscriptas (si todavía no se jugó) o el resultado y el campeón (si ya se jugó).</div>
   </div>
 
+  <!-- ============ CALENDARIO ============ -->
+  <div class="nodo-cal">
+    <div class="nodo-cal-header">
+      <button class="btn-icon" onclick="nodoCalMesAnterior()" title="Mes anterior">‹</button>
+      <div class="nodo-cal-label" id="nodoCalLabel">—</div>
+      <button class="btn-icon" onclick="nodoCalMesSiguiente()" title="Mes siguiente">›</button>
+      <button class="btn-modern" onclick="nodoCalHoy()" style="margin-left:8px">Hoy</button>
+      <select id="nodoCategoriaFiltro" onchange="nodoCalFiltroChange()" style="margin-left:auto">
+        <option value="">Todas las categorías</option>
+        <option value="Damas">Damas</option>
+        <option value="Caballeros">Caballeros</option>
+        <option value="Mixto">Mixto</option>
+      </select>
+      <button class="btn-icon" onclick="fetchNodoTorneos(true)" title="Recargar torneos">🔄</button>
+    </div>
+    <div class="nodo-cal-weekdays">
+      <div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div>
+    </div>
+    <div class="nodo-cal-grid" id="nodoCalendarGrid">
+      <div class="ranking-empty" style="grid-column:1/-1">
+        <div class="icon"><span class="spinner"></span></div>
+        <strong>Cargando torneos...</strong>
+      </div>
+    </div>
+    <div class="nodo-cal-legend">
+      <span><span class="dot damas"></span> Damas</span>
+      <span><span class="dot caballeros"></span> Caballeros</span>
+      <span><span class="dot mixto"></span> Mixto</span>
+    </div>
+  </div>
+
+  <!-- ============ BÚSQUEDA DIRECTA POR ID/LINK ============ -->
+  <div class="section-title">¿Tenés el link directo a un torneo?</div>
   <div class="filter-row">
     <input type="text" id="nodoTorneoInput" placeholder="ID del torneo o link completo (ej: https://nodotorneos.vercel.app/#/torneo/847c24f7-...)" style="flex:1 1 320px;width:auto" spellcheck="false" autocomplete="off"/>
     <button onclick="buscarTorneoNodo()">🔎 Buscar torneo</button>

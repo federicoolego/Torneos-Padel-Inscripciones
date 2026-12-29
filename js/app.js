@@ -22,6 +22,9 @@ function switchApp(view) {
     circuitoPmLoaded = true;
     initCircuitoPm();
   }
+  if (view === 'nodo' && !nodoCalendarLoaded) {
+    fetchNodoTorneos();
+  }
 }
 
 async function initCircuitoPm() {

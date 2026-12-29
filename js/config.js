@@ -28,4 +28,18 @@ const INSTANCE_ORDER = ['Campeón', 'Subcampeón', 'Semifinal', 'Cuartos de Fina
  * pública de NODO, cualquier visitante la usa al cargar la página.
  */
 const NODO_SUPABASE_RPC_URL = 'https://vqcaixptpffgxaqwzmqk.supabase.co/rest/v1/rpc/torneos_nodo_publico';
+const NODO_SUPABASE_LISTA_RPC_URL = 'https://vqcaixptpffgxaqwzmqk.supabase.co/rest/v1/rpc/torneos_nodo_publicos';
 const NODO_SUPABASE_ANON_KEY = 'sb_publishable_iczsp3k9FM-08ZmErsq1qw_B_nNPvC4';
+
+/**
+ * Orden jerárquico de instancias de NODO (mejor → peor), tal como vienen en
+ * el campo `duplas` del RPC de listado (torneos_nodo_publicos).
+ */
+const NODO_INSTANCE_ORDER = ['campeon', 'final', 'semifinal', 'cuartos', 'octavos', 'zonas'];
+const NODO_INSTANCE_LABELS = {
+  campeon: 'Campeón', final: 'Final', semifinal: 'Semifinal', cuartos: 'Cuartos de Final',
+  octavos: 'Octavos de Final', zonas: 'Zonas',
+};
+
+const NODO_MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const NODO_DIAS_SEMANA = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];

@@ -228,3 +228,285 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') buscarTorneoNodo(); });
   }
 });
+
+/* ======================================================================
+ * CALENDARIO DE TORNEOS NODO
+ *
+ * Usa `torneos_nodo_publicos()` (sin parámetros) — el mismo RPC que arma
+ * la grilla "Torneos" de nodotorneos.vercel.app — que en una sola llamada
+ * trae TODOS los torneos públicos con sus fechas, estado, campeón y (para
+ * los finalizados) el detalle de cada pareja con la instancia máxima que
+ * alcanzó. Para un torneo pendiente/en curso, ese detalle de parejas no
+ * viene en el listado (siempre figura en 0), así que al seleccionarlo se
+ * pide el detalle en vivo con el mismo RPC `torneos_nodo_publico` que ya
+ * usa la búsqueda por ID de más abajo.
+ * ==================================================================== */
+
+/** Parsea 'YYYY-MM-DD' como fecha LOCAL (evita el corrimiento de un día que da `new Date('YYYY-MM-DD')`, que interpreta UTC). */
+function nodoParseFechaLocal(str) {
+  if (!str) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+
+function nodoDateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function nodoCategoriaClase(categoria) {
+  const c = (categoria || '').toLowerCase();
+  if (c.includes('dama')) return 'damas';
+  if (c.includes('caballero')) return 'caballeros';
+  if (c.includes('mixto')) return 'mixto';
+  return 'otro';
+}
+
+async function fetchNodoTorneos(forceRefresh = false) {
+  if (nodoTorneos && !forceRefresh) { renderNodoCalendar(); return; }
+
+  const grid = document.getElementById('nodoCalendarGrid');
+  if (grid) {
+    grid.innerHTML = `<div class="ranking-empty" style="grid-column:1/-1">
+      <div class="icon"><span class="spinner"></span></div>
+      <strong>Cargando torneos...</strong>
+    </div>`;
+  }
+
+  try {
+    const res = await fetch(NODO_SUPABASE_LISTA_RPC_URL, {
+      method: 'POST',
+      headers: { 'apikey': NODO_SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!res.ok) throw new Error(`El servidor respondió con estado ${res.status}.`);
+    const data = await res.json();
+    nodoTorneos = Array.isArray(data) ? data : [];
+    nodoCalendarLoaded = true;
+    renderNodoCalendar();
+  } catch (err) {
+    if (grid) {
+      grid.innerHTML = `<div class="error-box" style="grid-column:1/-1">
+        <h3>⚠ Error</h3>
+        <p>No se pudo cargar el listado de torneos de NODO: ${nodoEscapeHtml(err.message || err)}</p>
+      </div>`;
+    }
+  }
+}
+
+function nodoCalMesAnterior() { nodoCalMonth = new Date(nodoCalMonth.getFullYear(), nodoCalMonth.getMonth() - 1, 1); renderNodoCalendar(); }
+function nodoCalMesSiguiente() { nodoCalMonth = new Date(nodoCalMonth.getFullYear(), nodoCalMonth.getMonth() + 1, 1); renderNodoCalendar(); }
+function nodoCalHoy() { const n = new Date(); nodoCalMonth = new Date(n.getFullYear(), n.getMonth(), 1); renderNodoCalendar(); }
+
+function nodoCalFiltroChange() {
+  nodoCategoriaFiltro = document.getElementById('nodoCategoriaFiltro').value;
+  renderNodoCalendar();
+}
+
+/**
+ * Arma la grilla de semanas (lunes a domingo) del mes en `nodoCalMonth`,
+ * incluyendo días del mes anterior/siguiente para completar las filas.
+ */
+function renderNodoCalendar() {
+  const labelEl = document.getElementById('nodoCalLabel');
+  const gridEl = document.getElementById('nodoCalendarGrid');
+  if (!gridEl) return;
+
+  if (!nodoTorneos) { gridEl.innerHTML = ''; return; }
+
+  const year = nodoCalMonth.getFullYear();
+  const month = nodoCalMonth.getMonth();
+  if (labelEl) labelEl.textContent = `${NODO_MESES[month]} ${year}`;
+
+  const torneosFiltrados = nodoCategoriaFiltro
+    ? nodoTorneos.filter((t) => t.categoria === nodoCategoriaFiltro)
+    : nodoTorneos;
+
+  // Indexo torneos por cada día que ocupan (fecha_inicio..fecha_fin inclusive)
+  const porDia = new Map();
+  torneosFiltrados.forEach((t) => {
+    const ini = nodoParseFechaLocal(t.fecha_inicio);
+    const fin = nodoParseFechaLocal(t.fecha_fin) || ini;
+    if (!ini) return;
+    for (let d = new Date(ini); d <= fin; d.setDate(d.getDate() + 1)) {
+      const key = nodoDateKey(d);
+      if (!porDia.has(key)) porDia.set(key, []);
+      porDia.get(key).push(t);
+    }
+  });
+
+  const primerDiaMes = new Date(year, month, 1);
+  // getDay(): 0=domingo..6=sabado → lo paso a índice lunes=0..domingo=6
+  const offsetLunes = (primerDiaMes.getDay() + 6) % 7;
+  const inicioGrilla = new Date(year, month, 1 - offsetLunes);
+
+  const hoyKey = nodoDateKey(new Date());
+  const celdas = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(inicioGrilla.getFullYear(), inicioGrilla.getMonth(), inicioGrilla.getDate() + i);
+    const key = nodoDateKey(d);
+    const esDelMes = d.getMonth() === month;
+    const torneosDia = porDia.get(key) || [];
+    const visibles = torneosDia.slice(0, 3);
+    const restantes = torneosDia.length - visibles.length;
+
+    const pills = visibles.map((t) => {
+      const sel = t.id === nodoSelectedId ? ' selected' : '';
+      const titulo = nodoEscapeHtml(t.nombre.replace(/^Liga NODO (Par|Impar) · /i, ''));
+      return `<button type="button" class="nodo-cal-pill ${nodoCategoriaClase(t.categoria)}${sel}" onclick="selectNodoTorneo('${t.id}')" title="${nodoEscapeHtml(t.nombre)}">${titulo}</button>`;
+    }).join('');
+
+    celdas.push(`
+      <div class="nodo-cal-cell${esDelMes ? '' : ' other-month'}">
+        <div class="nodo-cal-date${key === hoyKey ? ' today' : ''}">${d.getDate()}</div>
+        <div class="nodo-cal-pills">
+          ${pills}
+          ${restantes > 0 ? `<div class="nodo-cal-more">+${restantes}</div>` : ''}
+        </div>
+      </div>`);
+  }
+
+  gridEl.innerHTML = celdas.join('');
+
+  if (torneosFiltrados.length === 0) {
+    gridEl.innerHTML = `<div class="ranking-empty" style="grid-column:1/-1">
+      <div class="icon">🎾</div>
+      <strong>No hay torneos para este filtro.</strong>
+    </div>`;
+  }
+}
+
+/**
+ * Selecciona un torneo (desde el calendario o, más adelante, desde otra
+ * vista) y muestra su detalle abajo: parejas inscriptas en vivo si está
+ * pendiente/en curso, o el resultado (campeón + instancia de cada pareja)
+ * si ya se jugó, usando lo que ya trae el listado sin pegarle de nuevo al
+ * servidor.
+ */
+async function selectNodoTorneo(id) {
+  nodoSelectedId = id;
+  renderNodoCalendar(); // repinta para resaltar la pastilla elegida
+
+  const torneo = (nodoTorneos || []).find((t) => t.id === id);
+  if (!torneo) { nodoRenderError('No se encontró ese torneo en el listado.'); return; }
+
+  if (torneo.estado === 'finalizado' || torneo.estado === 'cancelado') {
+    nodoRenderResultado(torneo);
+  } else {
+    nodoRenderLoading();
+    try {
+      const res = await fetch(NODO_SUPABASE_RPC_URL, {
+        method: 'POST',
+        headers: { 'apikey': NODO_SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: id }),
+      });
+      if (!res.ok) throw new Error(`El servidor respondió con estado ${res.status}.`);
+      const data = await res.json();
+      if (!data || !data.torneo) { nodoRenderError('No existe ningún torneo de NODO con ese ID.'); return; }
+      nodoRenderTorneo(data);
+    } catch (err) {
+      nodoRenderError(err.message || 'Ocurrió un error inesperado buscando el torneo.');
+    }
+  }
+
+  nodoStatusEl().scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * Pinta el resultado de un torneo ya finalizado (o cancelado) usando sólo
+ * los datos que ya vinieron en el listado de torneos_nodo_publicos(): no
+ * hace falta pedir el detalle en vivo porque un torneo terminado no cambia.
+ */
+function nodoRenderResultado(torneo) {
+  const estadoKey = (torneo.estado || '').trim();
+  const estadoLbl = NODO_ESTADO_LABELS[estadoKey] || estadoKey;
+  const estadoPillClass = NODO_ESTADO_PILL_CLASS[estadoKey] || '';
+  const statusEl = nodoStatusEl();
+
+  const headerHtml = `
+    <div class="header">
+      <h1>🏆 ${nodoEscapeHtml(torneo.nombre || 'Torneo')}</h1>
+      <div class="meta">
+        ${torneo.categoria ? `<span class="badge">${nodoEscapeHtml(torneo.categoria)}</span>` : ''}
+        <span class="badge">📅 ${nodoFmtFecha(torneo.fecha_inicio)} – ${nodoFmtFecha(torneo.fecha_fin)}</span>
+        ${torneo.premio ? `<span class="badge">🏅 ${nodoEscapeHtml(torneo.premio)}</span>` : ''}
+        <span class="pill ${estadoPillClass}">${estadoLbl}</span>
+      </div>
+    </div>`;
+
+  if (estadoKey === 'cancelado') {
+    statusEl.innerHTML = `
+      ${headerHtml}
+      <div class="ranking-empty">
+        <div class="icon">🚫</div>
+        <strong>Este torneo fue cancelado.</strong>
+      </div>`;
+    return;
+  }
+
+  const duplas = Array.isArray(torneo.duplas) ? torneo.duplas : [];
+  if (duplas.length === 0) {
+    statusEl.innerHTML = `
+      ${headerHtml}
+      <div class="ranking-empty">
+        <div class="icon">🎾</div>
+        <strong>No hay datos de parejas disponibles para este torneo.</strong>
+      </div>`;
+    return;
+  }
+
+  // [jugador1, jugador2, instanciaAlcanzada, {instancia: puntos, ...}]
+  const filas = duplas.map(([j1, j2, instancia, puntosObj]) => {
+    const rank = NODO_INSTANCE_ORDER.indexOf((instancia || '').toLowerCase());
+    const puntos = puntosObj && typeof puntosObj === 'object'
+      ? Object.values(puntosObj).reduce((s, v) => s + (Number(v) || 0), 0)
+      : 0;
+    return { j1, j2, instancia, rank: rank === -1 ? 999 : rank, puntos };
+  }).sort((a, b) => a.rank - b.rank || b.puntos - a.puntos);
+
+  const campeonNorm = (torneo.campeon || '').trim().toLowerCase();
+
+  const filasHtml = filas.map((f, idx) => {
+    const nombre = [f.j1, f.j2].filter(Boolean).join(' / ');
+    const esCampeon = campeonNorm && nombre.trim().toLowerCase() === campeonNorm;
+    const instLbl = NODO_INSTANCE_LABELS[(f.instancia || '').toLowerCase()] || f.instancia || '—';
+    const instPillClass = esCampeon ? 'pos-campeon' : (positionPillClass ? positionPillClass(instLbl) : '');
+    return `
+      <tr${esCampeon ? ' style="background:var(--gold-bg)"' : ''}>
+        <td>${idx + 1}</td>
+        <td><strong>${nodoEscapeHtml(nombre)}</strong>${esCampeon ? ' 🏆' : ''}</td>
+        <td><span class="pill ${instPillClass}">${nodoEscapeHtml(instLbl)}</span></td>
+        <td>${f.puntos}</td>
+      </tr>`;
+  }).join('');
+
+  statusEl.innerHTML = `
+    ${headerHtml}
+
+    ${torneo.campeon ? `
+      <div class="ranking-empty" style="background:var(--gold-bg);border:1px solid rgba(240,180,41,0.35)">
+        <div class="icon">🏆</div>
+        <strong style="color:var(--gold)">Campeón: ${nodoEscapeHtml(torneo.campeon)}</strong>
+      </div>` : ''}
+
+    <div class="kpis">
+      <div class="kpi accent"><div class="val">${torneo.parejas ?? filas.length}</div><div class="lbl">Parejas inscriptas</div></div>
+      <div class="kpi"><div class="val">${Array.isArray(torneo.jugadores) ? torneo.jugadores.length : '-'}</div><div class="lbl">Jugadores distintos</div></div>
+    </div>
+
+    <div class="section-title">Resultado</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Pareja</th>
+            <th>Instancia alcanzada</th>
+            <th>Puntos</th>
+          </tr>
+        </thead>
+        <tbody>${filasHtml}</tbody>
+      </table>
+    </div>
+  `;
+}

@@ -31,6 +31,7 @@ function positionPillClass(position) {
   if (p.includes('campe') && !p.includes('sub')) return 'pos-campeon';
   if (p.includes('subcampe')) return 'pos-subcampeon';
   if (p.includes('semifinal')) return 'pos-semifinal';
+  if (p === 'final' || p.startsWith('final')) return 'pos-subcampeon'; // final perdida (NODO): el campeón real se resalta aparte
   if (p.includes('cuartos')) return 'pos-cuartos';
   if (p.includes('octavos')) return 'pos-octavos';
   if (p === 'zona' || p.startsWith('zona')) return 'pos-zona';

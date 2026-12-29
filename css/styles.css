@@ -970,3 +970,65 @@ td { padding: 10px 12px; vertical-align: middle; }
 .pill.nodo-en-curso  { background: rgba(88, 166, 255, 0.15); color: #58a6ff; border-color: rgba(88, 166, 255, 0.3); }
 .pill.nodo-finalizado{ background: var(--bg-tertiary); color: var(--text-secondary); border-color: var(--border-default); }
 .kpi.nodo-danger .val { color: var(--danger); }
+
+/* ===== NODO: calendario de torneos ===== */
+.nodo-cal {
+  background: var(--bg-secondary); border: 1px solid var(--border-default);
+  border-radius: 10px; padding: 16px; margin-bottom: 20px;
+}
+.nodo-cal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.nodo-cal-header .btn-icon {
+  background: var(--bg-tertiary); border: 1px solid var(--border-default); color: var(--text-secondary);
+  width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; padding: 0;
+}
+.nodo-cal-header .btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--accent-muted); }
+.nodo-cal-label { font-size: 15px; font-weight: 700; min-width: 160px; text-align: center; }
+.nodo-cal-header select {
+  padding: 6px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-default);
+  border-radius: 6px; color: var(--text-primary); font-size: 12px; font-family: inherit; cursor: pointer;
+}
+.nodo-cal-weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted);
+  text-align: center; padding: 6px 0; border-bottom: 1px solid var(--border-muted);
+}
+.nodo-cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  border-left: 1px solid var(--border-muted); border-top: 1px solid var(--border-muted);
+}
+.nodo-cal-cell {
+  min-height: 92px; padding: 6px; border-right: 1px solid var(--border-muted); border-bottom: 1px solid var(--border-muted);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.nodo-cal-cell.other-month { background: rgba(0,0,0,0.15); }
+.nodo-cal-cell.other-month .nodo-cal-date { color: var(--text-muted); opacity: 0.5; }
+.nodo-cal-date { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.nodo-cal-date.today {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); color: #06130c; font-weight: 800;
+}
+.nodo-cal-pills { display: flex; flex-direction: column; gap: 3px; }
+.nodo-cal-pill {
+  all: unset; cursor: pointer; font-size: 10px; font-weight: 600; line-height: 1.3;
+  padding: 3px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid transparent; transition: filter 0.1s;
+}
+.nodo-cal-pill:hover { filter: brightness(1.2); }
+.nodo-cal-pill.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nodo-cal-pill.damas      { background: var(--damas-bg); color: var(--damas); }
+.nodo-cal-pill.caballeros { background: var(--caballeros-bg); color: var(--caballeros); }
+.nodo-cal-pill.mixto      { background: var(--violet-bg); color: var(--violet); }
+.nodo-cal-pill.otro       { background: var(--bg-tertiary); color: var(--text-secondary); }
+.nodo-cal-more { font-size: 9px; color: var(--text-muted); padding-left: 2px; }
+.nodo-cal-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 11px; color: var(--text-secondary); }
+.nodo-cal-legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.nodo-cal-legend .dot.damas { background: var(--damas); }
+.nodo-cal-legend .dot.caballeros { background: var(--caballeros); }
+.nodo-cal-legend .dot.mixto { background: var(--violet); }
+
+@media (max-width: 720px) {
+  .nodo-cal-cell { min-height: 70px; }
+  .nodo-cal-pill { font-size: 9px; }
+}

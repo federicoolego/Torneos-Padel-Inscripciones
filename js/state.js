@@ -7,6 +7,13 @@
 let currentAppView = 'nodo';    // 'nodo' | 'circuitopm' — NODO es la pestaña por default
 let circuitoPmLoaded = false;   // true tras el primer fetch a circuitopm.ar (lazy load)
 
+// ---- Vista NODO: calendario ----
+let nodoTorneos = null;              // cache de torneos_nodo_publicos(), [{id, nombre, categoria, fecha_inicio, fecha_fin, estado, campeon, parejas, jugadores, duplas, ...}]
+let nodoCalendarLoaded = false;      // true tras el primer fetch del listado (lazy load)
+let nodoCalMonth = new Date();       // mes que se está mostrando en el calendario (día 1 de ese mes)
+let nodoCategoriaFiltro = '';        // '' | 'Damas' | 'Caballeros' | 'Mixto'
+let nodoSelectedId = null;           // id del torneo seleccionado actualmente (resaltado + detalle abajo)
+
 // ---- Vista TORNEO ----
 let raw = null;                      // JSON crudo del torneo cargado
 let cats = [];                       // raw.data.categories, ordenadas por rank
