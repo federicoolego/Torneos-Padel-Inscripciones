@@ -265,7 +265,8 @@ function nodoCategoriaClase(categoria) {
 async function fetchNodoTorneos(forceRefresh = false) {
   if (nodoTorneos && !forceRefresh) { renderNodoCalendar(); return; }
 
-  const grid = document.getElementById('nodoCalendarGrid');
+  nodoCalAplicarModo();
+  const grid = document.getElementById(nodoCalModo === 'lista' ? 'nodoListaTorneos' : 'nodoCalendarGrid');
   if (grid) {
     grid.innerHTML = `<div class="ranking-empty" style="grid-column:1/-1">
       <div class="icon"><span class="spinner"></span></div>
@@ -298,6 +299,74 @@ function nodoCalMesAnterior() { nodoCalMonth = new Date(nodoCalMonth.getFullYear
 function nodoCalMesSiguiente() { nodoCalMonth = new Date(nodoCalMonth.getFullYear(), nodoCalMonth.getMonth() + 1, 1); renderNodoCalendar(); }
 function nodoCalHoy() { const n = new Date(); nodoCalMonth = new Date(n.getFullYear(), n.getMonth(), 1); renderNodoCalendar(); }
 
+function nodoCalSetModo(modo) {
+  nodoCalModo = modo;
+  try { localStorage.setItem('nodoCalModo', modo); } catch {}
+  // Sin datos todavía (cargando o con error): se vuelve a pedir para que el estado se vea en el modo elegido.
+  if (nodoTorneos) renderNodoCalendar(); else fetchNodoTorneos();
+}
+
+/** Muestra u oculta las partes del calendario / la lista según `nodoCalModo`. */
+function nodoCalAplicarModo() {
+  const lista = nodoCalModo === 'lista';
+  document.querySelectorAll('.nodo-cal-nav').forEach((el) => el.classList.toggle('hidden', lista));
+  document.getElementById('nodoCalWeekdays').classList.toggle('hidden', lista);
+  document.getElementById('nodoCalendarGrid').classList.toggle('hidden', lista);
+  document.getElementById('nodoListaTorneos').classList.toggle('hidden', !lista);
+  document.getElementById('nodoModoCalendario').classList.toggle('active', !lista);
+  document.getElementById('nodoModoLista').classList.toggle('active', lista);
+}
+
+/**
+ * Lista de torneos ordenados por fecha: primero los que están por jugarse o en
+ * curso (el más próximo arriba) y después los ya jugados (el más reciente arriba).
+ * No depende del mes elegido en el calendario; sí del filtro de categoría.
+ */
+function renderNodoLista(torneos) {
+  const listaEl = document.getElementById('nodoListaTorneos');
+  if (!listaEl) return;
+
+  const conFecha = torneos.filter((t) => nodoParseFechaLocal(t.fecha_inicio));
+  const terminado = (t) => t.estado === 'finalizado' || t.estado === 'cancelado';
+  const porFecha = (a, b) => a.fecha_inicio.localeCompare(b.fecha_inicio) || a.nombre.localeCompare(b.nombre);
+  const proximos = conFecha.filter((t) => !terminado(t)).sort(porFecha);
+  const jugados = conFecha.filter(terminado).sort((a, b) => porFecha(b, a));
+
+  const fechaCorta = (f) => nodoFmtFecha(f).slice(0, 5); // dd/mm
+
+  const item = (t) => {
+    const ini = nodoParseFechaLocal(t.fecha_inicio);
+    const rango = t.fecha_fin && t.fecha_fin !== t.fecha_inicio
+      ? `${fechaCorta(t.fecha_inicio)} al ${fechaCorta(t.fecha_fin)}`
+      : fechaCorta(t.fecha_inicio);
+    const sel = t.id === nodoSelectedId ? ' selected' : '';
+    const titulo = nodoEscapeHtml(t.nombre.replace(/^Liga NODO (Par|Impar) · /i, ''));
+    return `
+      <button type="button" class="nodo-lista-item ${nodoCategoriaClase(t.categoria)}${sel}" onclick="selectNodoTorneo('${t.id}')">
+        <span class="nodo-lista-fecha">
+          <strong>${ini.getDate()}</strong>
+          <small>${NODO_MESES[ini.getMonth()].slice(0, 3)} ${String(ini.getFullYear()).slice(2)}</small>
+        </span>
+        <span class="nodo-lista-info">
+          <span class="nodo-lista-titulo">${titulo}</span>
+          <span class="nodo-lista-meta">${rango}${t.categoria ? ` · ${nodoEscapeHtml(t.categoria)}` : ''}</span>
+          ${t.estado === 'finalizado' && t.campeon ? `<span class="nodo-lista-campeon">🏆 ${nodoEscapeHtml(t.campeon)}</span>` : ''}
+        </span>
+        <span class="pill ${NODO_ESTADO_PILL_CLASS[t.estado] || ''}">${nodoEscapeHtml(NODO_ESTADO_LABELS[t.estado] || t.estado || '')}</span>
+      </button>`;
+  };
+
+  const seccion = (titulo, items) => items.length
+    ? `<div class="nodo-lista-seccion">${titulo}</div>${items.map(item).join('')}`
+    : '';
+
+  listaEl.innerHTML = seccion('Próximos y en curso', proximos) + seccion('Jugados', jugados)
+    || `<div class="ranking-empty">
+      <div class="icon">🎾</div>
+      <strong>No hay torneos para este filtro.</strong>
+    </div>`;
+}
+
 function nodoCalFiltroChange() {
   nodoCategoriaFiltro = document.getElementById('nodoCategoriaFiltro').value;
   renderNodoCalendar();
@@ -312,7 +381,8 @@ function renderNodoCalendar() {
   const gridEl = document.getElementById('nodoCalendarGrid');
   if (!gridEl) return;
 
-  if (!nodoTorneos) { gridEl.innerHTML = ''; return; }
+  nodoCalAplicarModo();
+  if (!nodoTorneos) return;
 
   const year = nodoCalMonth.getFullYear();
   const month = nodoCalMonth.getMonth();
@@ -321,6 +391,8 @@ function renderNodoCalendar() {
   const torneosFiltrados = nodoCategoriaFiltro
     ? nodoTorneos.filter((t) => t.categoria === nodoCategoriaFiltro)
     : nodoTorneos;
+
+  if (nodoCalModo === 'lista') { renderNodoLista(torneosFiltrados); return; }
 
   // Indexo torneos por cada día que ocupan (fecha_inicio..fecha_fin inclusive)
   const porDia = new Map();

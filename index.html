@@ -56,11 +56,15 @@
 
   <!-- ============ CALENDARIO ============ -->
   <div class="nodo-cal">
+    <div class="nodo-cal-modo" role="group" aria-label="Modo de vista">
+      <button type="button" id="nodoModoCalendario" onclick="nodoCalSetModo('calendario')">📅 Calendario</button>
+      <button type="button" id="nodoModoLista" onclick="nodoCalSetModo('lista')">📋 Lista</button>
+    </div>
     <div class="nodo-cal-header">
-      <button class="btn-icon" onclick="nodoCalMesAnterior()" title="Mes anterior">‹</button>
-      <div class="nodo-cal-label" id="nodoCalLabel">—</div>
-      <button class="btn-icon" onclick="nodoCalMesSiguiente()" title="Mes siguiente">›</button>
-      <button class="btn-modern" onclick="nodoCalHoy()" style="margin-left:8px">Hoy</button>
+      <button class="btn-icon nodo-cal-nav" onclick="nodoCalMesAnterior()" title="Mes anterior">‹</button>
+      <div class="nodo-cal-label nodo-cal-nav" id="nodoCalLabel">—</div>
+      <button class="btn-icon nodo-cal-nav" onclick="nodoCalMesSiguiente()" title="Mes siguiente">›</button>
+      <button class="btn-modern nodo-cal-nav" onclick="nodoCalHoy()" style="margin-left:8px">Hoy</button>
       <select id="nodoCategoriaFiltro" onchange="nodoCalFiltroChange()" style="margin-left:auto">
         <option value="">Todas las categorías</option>
         <option value="Damas">Damas</option>
@@ -69,7 +73,7 @@
       </select>
       <button class="btn-icon" onclick="fetchNodoTorneos(true)" title="Recargar torneos">🔄</button>
     </div>
-    <div class="nodo-cal-weekdays">
+    <div class="nodo-cal-weekdays" id="nodoCalWeekdays">
       <div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div><div>DOM</div>
     </div>
     <div class="nodo-cal-grid" id="nodoCalendarGrid">
@@ -78,6 +82,7 @@
         <strong>Cargando torneos...</strong>
       </div>
     </div>
+    <div class="nodo-lista hidden" id="nodoListaTorneos"></div>
     <div class="nodo-cal-legend">
       <span><span class="dot damas"></span> Damas</span>
       <span><span class="dot caballeros"></span> Caballeros</span>

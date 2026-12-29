@@ -12,6 +12,10 @@ let nodoTorneos = null;              // cache de torneos_nodo_publicos(), [{id, 
 let nodoCalendarLoaded = false;      // true tras el primer fetch del listado (lazy load)
 let nodoCalMonth = new Date();       // mes que se está mostrando en el calendario (día 1 de ese mes)
 let nodoCategoriaFiltro = '';        // '' | 'Damas' | 'Caballeros' | 'Mixto'
+let nodoCalModo = (() => {           // 'calendario' | 'lista' (se recuerda entre visitas)
+  try { return localStorage.getItem('nodoCalModo') === 'lista' ? 'lista' : 'calendario'; }
+  catch { return 'calendario'; }
+})();
 let nodoSelectedId = null;           // id del torneo seleccionado actualmente (resaltado + detalle abajo)
 
 // ---- Vista TORNEO ----

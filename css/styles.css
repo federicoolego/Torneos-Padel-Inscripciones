@@ -989,17 +989,17 @@ td { padding: 10px 12px; vertical-align: middle; }
   border-radius: 6px; color: var(--text-primary); font-size: 12px; font-family: inherit; cursor: pointer;
 }
 .nodo-cal-weekdays {
-  display: grid; grid-template-columns: repeat(7, 1fr);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
   font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted);
-  text-align: center; padding: 6px 0; border-bottom: 1px solid var(--border-muted);
+  text-align: center; padding: 6px 0; border-bottom: 1px solid var(--border-muted); border-left: 1px solid transparent;
 }
 .nodo-cal-grid {
-  display: grid; grid-template-columns: repeat(7, 1fr);
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
   border-left: 1px solid var(--border-muted); border-top: 1px solid var(--border-muted);
 }
 .nodo-cal-cell {
   min-height: 92px; padding: 6px; border-right: 1px solid var(--border-muted); border-bottom: 1px solid var(--border-muted);
-  display: flex; flex-direction: column; gap: 4px;
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
 }
 .nodo-cal-cell.other-month { background: rgba(0,0,0,0.15); }
 .nodo-cal-cell.other-month .nodo-cal-date { color: var(--text-muted); opacity: 0.5; }
@@ -1031,4 +1031,40 @@ td { padding: 10px 12px; vertical-align: middle; }
 @media (max-width: 720px) {
   .nodo-cal-cell { min-height: 70px; }
   .nodo-cal-pill { font-size: 9px; }
+}
+/* ===== NODO: selector calendario / lista ===== */
+.nodo-cal-modo { display: flex; gap: 6px; margin-bottom: 12px; }
+.nodo-cal-modo button {
+  flex: 0 1 160px; padding: 7px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-default);
+  border-radius: 8px; color: var(--text-secondary); font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.nodo-cal-modo button.active { background: var(--success-bg); border-color: var(--accent-muted); color: var(--text-primary); }
+
+.nodo-lista { display: flex; flex-direction: column; gap: 8px; }
+.nodo-lista-seccion {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-muted); margin-top: 6px;
+}
+.nodo-lista-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-default); border-left: 3px solid var(--text-muted);
+  border-radius: 8px; color: var(--text-primary); font-family: inherit; cursor: pointer;
+}
+.nodo-lista-item:hover { background: var(--bg-hover); }
+.nodo-lista-item.damas      { border-left-color: var(--damas); }
+.nodo-lista-item.caballeros { border-left-color: var(--caballeros); }
+.nodo-lista-item.mixto      { border-left-color: var(--violet); }
+.nodo-lista-item.selected   { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nodo-lista-fecha { display: flex; flex-direction: column; align-items: center; min-width: 40px; line-height: 1.2; }
+.nodo-lista-fecha strong { font-size: 18px; }
+.nodo-lista-fecha small { font-size: 10px; text-transform: uppercase; color: var(--text-muted); }
+.nodo-lista-info { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.nodo-lista-titulo { font-size: 13px; font-weight: 600; }
+.nodo-lista-meta, .nodo-lista-campeon { font-size: 11px; color: var(--text-secondary); }
+.nodo-lista-campeon { color: var(--gold); }
+
+@media (max-width: 480px) {
+  .nodo-cal { padding: 10px; }
+  .nodo-cal-cell { padding: 3px; }
+  .nodo-cal-pill { padding: 2px 3px; text-overflow: clip; }
 }
