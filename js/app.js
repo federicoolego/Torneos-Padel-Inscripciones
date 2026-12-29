@@ -5,6 +5,33 @@
  */
 
 /**
+ * Alterna entre la pantalla principal NODO y CIRCUITO PM.
+ * NODO es la pestaña por default. Circuito PM hace lazy-load de su primer
+ * fetch (lista de torneos + torneo guardado) recién la primera vez que se
+ * entra a esa pestaña, para no pegarle a circuitopm.ar si el usuario se
+ * queda mirando NODO.
+ */
+function switchApp(view) {
+  currentAppView = view;
+  document.getElementById('apptab-nodo').classList.toggle('active', view === 'nodo');
+  document.getElementById('apptab-circuitopm').classList.toggle('active', view === 'circuitopm');
+  document.getElementById('nodoView').classList.toggle('hidden', view !== 'nodo');
+  document.getElementById('circuitoPmView').classList.toggle('hidden', view !== 'circuitopm');
+
+  if (view === 'circuitopm' && !circuitoPmLoaded) {
+    circuitoPmLoaded = true;
+    initCircuitoPm();
+  }
+}
+
+async function initCircuitoPm() {
+  await fetchTournamentsList();
+  if (document.getElementById('tournamentId').value) {
+    fetchTournament();
+  }
+}
+
+/**
  * Alterna entre la vista Torneo y la vista Ranking.
  * Al entrar por primera vez a Ranking, dispara la carga del listado de
  * categorías (independiente del torneo).

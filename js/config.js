@@ -21,3 +21,11 @@ const LS_TID        = 'circuitopm_tournament_id';
  * variantes ("Zona A", "Zona 3", etc.).
  */
 const INSTANCE_ORDER = ['Campeón', 'Subcampeón', 'Semifinal', 'Cuartos de Final', 'Octavos de Final', 'Zona'];
+
+/**
+ * Vista NODO: RPC público de Supabase (mismo que usa nodotorneos.vercel.app).
+ * La apikey es "publishable" — viaja embebida en el JS de la propia web
+ * pública de NODO, cualquier visitante la usa al cargar la página.
+ */
+const NODO_SUPABASE_RPC_URL = 'https://vqcaixptpffgxaqwzmqk.supabase.co/rest/v1/rpc/torneos_nodo_publico';
+const NODO_SUPABASE_ANON_KEY = 'sb_publishable_iczsp3k9FM-08ZmErsq1qw_B_nNPvC4';

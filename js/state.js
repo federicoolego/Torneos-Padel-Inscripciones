@@ -3,6 +3,10 @@
  * Se declara UNA sola vez acá; el resto de los .js sólo lee/escribe.
  */
 
+// ---- Navegación de nivel app (pantalla principal) ----
+let currentAppView = 'nodo';    // 'nodo' | 'circuitopm' — NODO es la pestaña por default
+let circuitoPmLoaded = false;   // true tras el primer fetch a circuitopm.ar (lazy load)
+
 // ---- Vista TORNEO ----
 let raw = null;                      // JSON crudo del torneo cargado
 let cats = [];                       // raw.data.categories, ordenadas por rank

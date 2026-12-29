@@ -20,15 +20,13 @@ function isAuthed() {
   } catch { return false; }
 }
 
-async function showApp() {
+function showApp() {
   document.getElementById('loginGate').classList.add('hidden');
   document.getElementById('appRoot').classList.remove('hidden');
   loadFromStorage();
-  await fetchTournamentsList();
-  // Sólo auto-cargar si quedó un torneo seleccionado (el guardado en LS)
-  if (document.getElementById('tournamentId').value) {
-    fetchTournament();
-  }
+  // Pantalla principal: NODO por default. Circuito PM (fetchTournamentsList +
+  // torneo guardado) recién se carga la primera vez que se entra a esa pestaña.
+  switchApp('nodo');
 }
 
 function logout() {

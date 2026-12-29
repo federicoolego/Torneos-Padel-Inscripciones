@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Detalle de Torneo · Circuito PM</title>
+<title>Torneos · NODO &amp; Circuito PM</title>
 <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🏆🎾&lt;/text&gt;&lt;/svg&gt;">
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -13,7 +13,7 @@
 <div id="loginGate">
   <div class="login-card">
     <div class="login-icon"><div class="login-icon-inner">🔒</div></div>
-    <h1>CIRCUITO PM</h1>
+    <h1>TORNEOS</h1>
     <div class="subtitle">Ingresá con tu usuario para ver el panel.</div>
     <form id="loginForm" autocomplete="off">
       <div class="login-field">
@@ -36,6 +36,35 @@
 
 <!-- Botón flotante Salir (siempre visible cuando hay sesión) -->
 <button id="logoutFloat" class="logout-float" onclick="logout()" title="Cerrar sesión">🚪 Salir</button>
+
+<!-- ============ PESTAÑAS DE PANTALLA PRINCIPAL (NODO / CIRCUITO PM) ============ -->
+<div class="tabs apptabs-wrap" role="tablist" aria-label="Seleccionar sistema">
+  <button class="tab active" id="apptab-nodo" role="tab" onclick="switchApp('nodo')">
+    <span class="tab-icon">🎾</span> NODO
+  </button>
+  <button class="tab" id="apptab-circuitopm" role="tab" onclick="switchApp('circuitopm')">
+    <span class="tab-icon">🏆</span> CIRCUITO PM
+  </button>
+</div>
+
+<!-- ============ VISTA NODO (pestaña por default) ============ -->
+<div id="nodoView">
+  <div class="header">
+    <h1>🎾 Parejas inscriptas · NODO</h1>
+    <div class="desc">Buscá un torneo de NODO por ID o pegando el link completo de la página pública, y mirá las parejas anotadas, su horario declarado y posibles choques.</div>
+  </div>
+
+  <div class="filter-row">
+    <input type="text" id="nodoTorneoInput" placeholder="ID del torneo o link completo (ej: https://nodotorneos.vercel.app/#/torneo/847c24f7-...)" style="flex:1 1 320px;width:auto" spellcheck="false" autocomplete="off"/>
+    <button onclick="buscarTorneoNodo()">🔎 Buscar torneo</button>
+  </div>
+  <div class="caption" style="text-align:left;margin-top:-4px;margin-bottom:16px">Tip: podés pegar la URL entera de la página del torneo, el ID se extrae solo.</div>
+
+  <div id="nodoStatus"></div>
+</div>
+
+<!-- ============ VISTA CIRCUITO PM (todo lo existente) ============ -->
+<div id="circuitoPmView" class="hidden">
 
 <!-- TABS: primero de todo, siempre visibles -->
 <div class="tabs" role="tablist">
@@ -190,6 +219,8 @@
   <div class="caption" id="rankCaption"></div>
 </div>
 
+</div><!-- /#circuitoPmView -->
+
 <!-- PROGRESS MODAL -->
 <div id="progressOverlay" class="progress-overlay hidden">
   <div class="progress-modal">
@@ -236,6 +267,7 @@
 <script src="js/tournament.js"></script>
 <script src="js/ranking.js"></script>
 <script src="js/bracket.js"></script>
+<script src="js/nodo.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

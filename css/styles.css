@@ -934,3 +934,9 @@ td { padding: 10px 12px; vertical-align: middle; }
   .cache-bar .cache-actions { margin-left: 0; width: 100%; }
   .cache-bar .cache-actions .btn-modern { flex: 1; justify-content: center; }
 }
+
+/* ===== NODO (vista principal) ===== */
+.apptabs-wrap { margin-bottom: 14px; }
+.pill.nodo-en-curso  { background: var(--caballeros-bg); color: var(--caballeros); border-color: rgba(88, 166, 255, 0.3); }
+.pill.nodo-finalizado{ background: var(--bg-tertiary); color: var(--text-secondary); border-color: var(--border-default); }
+.kpi.nodo-danger .val { color: var(--danger); }
