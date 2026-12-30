@@ -79,7 +79,8 @@
 .nx .nx-perdio { font-weight: 400; color: var(--n55); }
 .nx .nx-vacio { font-style: italic; font-weight: 400; color: var(--n45); }
 .nx .nx-lado.nx-hit, .nx .nx-nombre.nx-hit { background: rgba(200,220,60,.4); border-radius: 4px; padding: 0 4px; }
-.nx-sets { display: flex; gap: 4px; }
+.nx-sets { display: flex; gap: 4px; align-items: center; }
+.nx-sets em { font-style: normal; font-size: 11px; color: var(--n60); white-space: nowrap; }
 .nx-sets span { display: grid; width: 28px; border-radius: 4px; background: var(--vidrio); padding: 2px 0; text-align: center; line-height: 1.25; }
 .nx-sets b { font-weight: 400; color: rgba(4,45,41,.5); }
 .nx-sets b.g { font-weight: 700; color: var(--noche); }

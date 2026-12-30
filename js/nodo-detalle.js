@@ -26,41 +26,63 @@
   const normalizar = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const coincide = (texto, q) => !!q && normalizar(texto).includes(q);
 
-  let actual = null; // { cat, res, pestana, busqueda }
-
-  const nombrePareja = (id) => (id ? actual.cat.parejas.find((p) => p.id === id)?.nombre ?? '—' : '—');
+  let actual = null; // { t, pestana, busqueda }  (t = NodoLogica.armar(data))
 
   // ---------------------------------------------------------------- zonas
   function tablaZona(z, q) {
-    const { cat } = actual;
-    const { tabla } = z;
-    const clasifican = (cat.zonas[z.zona]?.length ?? 0) === 4 ? 3 : 2;
-    const jugados = z.partidos.filter((p) => p.estado === 'jugado').length;
-    const filas = tabla.filas.map((f, i) => {
-      const pos = tabla.posiciones[i] === f.id ? i + 1 : null;
-      const n = nombrePareja(f.id);
-      return `<tr class="${pos !== null && pos <= clasifican ? 'nx-clasifica' : ''}">
-        <td class="nx-pos">${pos ?? '–'}</td>
+    const { t } = actual;
+    const terminada = z.partidos.length > 0 && z.jugados === z.partidos.length;
+    const filas = z.filas.map((f, i) => {
+      const n = t.nombre(f.id);
+      return `<tr class="${t.clasificados.has(f.id) ? 'nx-clasifica' : ''}">
+        <td class="nx-pos">${i + 1}</td>
         <td class="nx-pareja ${coincide(n, q) ? 'nx-hit' : ''}">${esc(n)}</td>
         <td>${f.pj}</td><td class="nx-pg">${f.pg}</td><td>${f.sf}-${f.sc}</td><td>${f.gf}-${f.gc}</td>
       </tr>`;
     }).join('');
+    const pasan = z.filas.length === 4 ? 3 : 2;
     return `<section class="nx-card">
-      <header class="nx-zona-head"><h2>Zona ${NodoLogica.LETRAS[z.zona]}</h2><span>${tabla.completa ? 'Terminada' : `${jugados} de ${z.partidos.length} partidos`}</span></header>
+      <header class="nx-zona-head"><h2>Zona ${NodoLogica.LETRAS[z.zona]}</h2><span>${terminada ? 'Terminada' : `${z.jugados} de ${z.partidos.length} partidos`}</span></header>
       <div class="nx-scroll"><table>
         <thead><tr><th>#</th><th class="nx-izq">Pareja</th><th>PJ</th><th>PG</th><th>Sets</th><th>Games</th></tr></thead>
         <tbody>${filas}</tbody>
       </table></div>
-      ${tabla.completa ? `<p class="nx-nota">Clasifican ${clasifican} ${clasifican === 3 ? '(zona de 4)' : ''} al playoff.</p>` : ''}
+      ${terminada && !t.mejoresPrimeros ? `<p class="nx-nota">Clasifican ${pasan} ${pasan === 3 ? '(zona de 4)' : ''} al playoff.</p>` : ''}
+    </section>`;
+  }
+
+  // ---------------------------------------------------------------- ranking entre zonas
+  function tablaRanking(filas, pos, q) {
+    const { t } = actual;
+    const signo = (n) => (n > 0 ? `+${n}` : String(n));
+    const cuerpo = filas.map((f, i) => {
+      const n = t.nombre(f.id);
+      return `<tr class="${pos === 0 && i < t.mejoresPrimeros ? 'nx-clasifica' : ''}">
+        <td class="nx-pos">${i + 1}</td>
+        <td class="nx-pareja ${coincide(n, q) ? 'nx-hit' : ''}">${esc(n)}</td>
+        <td>${NodoLogica.LETRAS[f.zona]}</td><td class="nx-pg">${f.pg}</td><td class="nx-pg">${signo(f.gf - f.gc)}</td>
+        <td>${f.gf}-${f.gc}</td><td>${f.tb ? signo(f.tb) : '–'}</td>
+      </tr>`;
+    }).join('');
+    const nota = pos === 0 ? `Pasan los ${t.mejoresPrimeros} mejores 1°.` : 'Los 2° no clasifican: es solo informativo.';
+    return `<section class="nx-card">
+      <header class="nx-zona-head"><h2>Ranking de ${pos === 0 ? 'primeros' : 'segundos'}</h2><span>Definido</span></header>
+      <div class="nx-scroll"><table>
+        <thead><tr><th>#</th><th class="nx-izq">Pareja</th><th>Zona</th><th>PG</th><th>Dif.</th><th>Games</th><th>TB</th></tr></thead>
+        <tbody>${cuerpo}</tbody>
+      </table></div>
+      <p class="nx-nota">${nota} Orden: partidos ganados, diferencia de games, games a favor, diferencia de puntos de tiebreak y sorteo.</p>
     </section>`;
   }
 
   // ---------------------------------------------------------------- partidos
   function marcador(p) {
-    if (p.estado !== 'jugado' || !p.resultado) return `<span class="nx-badge">${p.estado === 'esperando' ? 'A definir' : 'A jugar'}</span>`;
-    if (p.resultado.wo) return '<span class="nx-badge nx-pelota">W.O.</span>';
-    return `<div class="nx-sets">${p.resultado.sets.map(([x, y]) =>
-      `<span><b class="${x > y ? 'g' : ''}">${x}</b><b class="${y > x ? 'g' : ''}">${y}</b></span>`).join('')}</div>`;
+    if (!p.jugado) return '<span class="nx-badge">A jugar</span>';
+    if (p.wo) return '<span class="nx-badge nx-pelota">W.O.</span>';
+    const tbs = p.sets.filter((s) => s.length > 3).map((s) => `${s[2]}-${s[3]}`);
+    return `<div class="nx-sets">${p.sets.map(([x, y]) =>
+      `<span><b class="${x > y ? 'g' : ''}">${x}</b><b class="${y > x ? 'g' : ''}">${y}</b></span>`).join('')}${
+      tbs.length ? `<em>TB ${tbs.join(' · ')}</em>` : ''}</div>`;
   }
 
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -69,14 +91,15 @@
     return `${DIAS[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   };
 
-  function filaPartido({ p, h, grupo }, q) {
-    const jugado = p.estado === 'jugado' && !!p.resultado;
+  function filaPartido(p, q) {
+    const { h, jugado } = p;
+    const grupo = p.zona === null ? NodoLogica.nombreInstancia(p.instancia) : `Zona ${NodoLogica.LETRAS[p.zona]}`;
     const lado = (id, etiqueta) => {
-      const clase = !id ? 'nx-vacio' : jugado && id === p.ganador ? 'nx-gano' : jugado ? 'nx-perdio' : '';
+      const clase = jugado && id === p.ganador ? 'nx-gano' : jugado ? 'nx-perdio' : '';
       return `<span class="nx-lado ${clase} ${coincide(etiqueta, q) ? 'nx-hit' : ''}">${esc(etiqueta)}</span>`;
     };
     return `<li class="nx-partido ${jugado ? 'nx-jugado' : ''}">
-      <div class="nx-cuando"><span class="nx-hora">${h?.hora ? `${h.hora} hs` : 'A confirmar'}</span><span>${grupo}</span></div>
+      <div class="nx-cuando"><span class="nx-hora">${h.hora ? `${h.hora} hs` : 'A confirmar'}</span><span>${grupo}</span></div>
       <div class="nx-lados">${lado(p.a, p.etiquetaA)}<span class="nx-vs">vs</span>${lado(p.b, p.etiquetaB)}</div>
       ${marcador(p)}
     </li>`;
@@ -84,57 +107,51 @@
 
   /** Como la app pública: un bloque por día y, dentro, los partidos por horario (con su zona o instancia). */
   function partidos(q) {
-    const { cat, res } = actual;
-    const todos = [
-      ...res.zonas.flatMap((z) => z.partidos.map((p) => ({ p, h: cat.horariosZona[p.key], grupo: `Zona ${NodoLogica.LETRAS[z.zona]}` }))),
-      ...(res.playoff ?? []).flat().map((p) => ({ p, h: cat.horariosPlayoff[p.key], grupo: NodoLogica.nombreInstancia(p.instancia) })),
-    ].filter(({ p }) => !p.bye && (!q || coincide(p.etiquetaA, q) || coincide(p.etiquetaB, q)));
-    if (!cat.zonas.length) return vacio('Todavía no hay partidos');
+    const todos = actual.t.partidos.filter((p) => !q || coincide(p.etiquetaA, q) || coincide(p.etiquetaB, q));
+    if (!actual.t.partidos.length) return vacio('Todavía no hay partidos');
     if (!todos.length) return vacio('No encontramos partidos con ese nombre');
-    const clave = ({ h }) => `${h?.fecha || '9999'} ${h?.hora || '99'}`;
+    // a igual horario: primero las zonas (A, B, C…) y después el playoff
+    const clave = (p) => `${p.h.fecha || '9999'} ${p.h.hora || '99'} ${p.zona === null ? `1${p.ronda}` : `0${String(p.zona).padStart(2, '0')}`} ${p.numero}`;
     todos.sort((a, b) => clave(a).localeCompare(clave(b)));
     const dias = new Map();
-    for (const x of todos) {
-      const dia = x.h?.fecha || '';
-      if (!dias.has(dia)) dias.set(dia, []);
-      dias.get(dia).push(x);
+    for (const p of todos) {
+      if (!dias.has(p.h.fecha)) dias.set(p.h.fecha, []);
+      dias.get(p.h.fecha).push(p);
     }
     return [...dias].map(([dia, lista]) => `<section class="nx-card">
       <h2 class="nx-grupo">${dia ? tituloDia(dia) : 'A confirmar'}</h2>
-      <ul>${lista.map((x) => filaPartido(x, q)).join('')}</ul>
+      <ul>${lista.map((p) => filaPartido(p, q)).join('')}</ul>
     </section>`).join('');
   }
 
   // ---------------------------------------------------------------- playoff
-  function cajaCruce(p, h, q) {
-    const jugado = p.estado === 'jugado' && !!p.resultado;
+  function cajaCruce(p, q) {
     const fila = (k) => {
       const id = k === 0 ? p.a : p.b;
       const etiqueta = k === 0 ? p.etiquetaA : p.etiquetaB;
-      const gano = (jugado || p.bye) && !!id && id === p.ganador;
-      const sets = jugado && !p.resultado.wo ? p.resultado.sets.map((s) => s[k]) : [];
-      const clase = !id ? 'nx-vacio' : gano ? 'nx-gano' : jugado ? 'nx-perdio' : '';
+      const gano = id === p.ganador;
+      const sets = p.jugado && !p.wo ? p.sets.map((s) => s[k]) : [];
+      const clase = gano ? 'nx-gano' : p.jugado ? 'nx-perdio' : '';
       return `<div class="nx-fila ${gano ? 'nx-fila-gano' : ''}">
         <span class="nx-nombre ${clase} ${coincide(etiqueta, q) ? 'nx-hit' : ''}">${esc(etiqueta)}</span>
-        ${sets.map((v, i) => `<span class="nx-set ${v > p.resultado.sets[i][1 - k] ? 'g' : ''}">${v}</span>`).join('')}
-        ${jugado && p.resultado.wo && gano ? '<span class="nx-wo">W.O.</span>' : ''}
+        ${sets.map((v, i) => `<span class="nx-set ${v > p.sets[i][1 - k] ? 'g' : ''}">${v}</span>`).join('')}
+        ${p.wo && gano ? '<span class="nx-wo">W.O.</span>' : ''}
       </div>`;
     };
-    if (p.bye) return `<div class="nx-bye">${fila(p.a ? 0 : 1)}<p>Pasa directo</p></div>`;
-    return `<div class="nx-cruce ${p.instancia === 'final' ? 'nx-final' : jugado ? 'nx-cruce-jugado' : ''}">
-      <p class="nx-cruce-hora">${NodoLogica.textoHorario(h, true)}</p>${fila(0)}<div class="nx-sep"></div>${fila(1)}
+    if (p.bye) return `<div class="nx-bye">${fila(0)}<p>Pasa directo</p></div>`;
+    return `<div class="nx-cruce ${p.instancia === 'final' ? 'nx-final' : p.jugado ? 'nx-cruce-jugado' : ''}">
+      <p class="nx-cruce-hora">${NodoLogica.textoHorario(p.h)}</p>${fila(0)}<div class="nx-sep"></div>${fila(1)}
     </div>`;
   }
 
   function cuadro(q) {
-    const { cat, res } = actual;
-    if (!res.playoff) return vacio('El playoff todavía no está armado');
-    const rondas = res.playoff[0].every((p) => p.bye) ? res.playoff.slice(1) : res.playoff;
-    const alto = Math.max(rondas[0].length * 118, 240);
+    const rondas = actual.t.playoff;
+    if (!rondas.length) return vacio('El playoff todavía no está armado');
+    const alto = Math.max(rondas[0].partidos.length * 118, 240);
     return `<div class="nx-card nx-cuadro"><div class="nx-rondas" style="min-width:${rondas.length * 236}px">
       ${rondas.map((r) => `<div class="nx-ronda">
-        <p class="nx-ronda-titulo">${NodoLogica.nombreInstancia(r[0].instancia)}</p>
-        <div class="nx-ronda-cruces" style="min-height:${alto}px">${r.map((p) => cajaCruce(p, cat.horariosPlayoff[p.key], q)).join('')}</div>
+        <p class="nx-ronda-titulo">${r.titulo}</p>
+        <div class="nx-ronda-cruces" style="min-height:${alto}px">${r.partidos.map((p) => cajaCruce(p, q)).join('')}</div>
       </div>`).join('')}
     </div></div>`;
   }
@@ -143,12 +160,13 @@
   const vacio = (t) => `<div class="nx-empty">${t}</div>`;
 
   function pintarPestana() {
-    const { res, pestana, busqueda } = actual;
+    const { t, pestana, busqueda } = actual;
     const q = normalizar(busqueda);
     const el = document.getElementById('nxContenido');
-    el.className = pestana === 'zonas' ? 'nx-grid' : 'nx-stack';
+    el.className = pestana === 'zonas' || pestana === 'ranking' ? 'nx-grid' : 'nx-stack';
     el.innerHTML = pestana === 'zonas'
-      ? (actual.cat.zonas.length ? res.zonas.map((z) => tablaZona(z, q)).join('') : vacio('Las zonas todavía no están armadas'))
+      ? (t.zonas.length ? t.zonas.map((z) => tablaZona(z, q)).join('') : vacio('Las zonas todavía no están armadas'))
+      : pestana === 'ranking' ? t.rankings.map((r, i) => tablaRanking(r, i, q)).join('')
       : pestana === 'partidos' ? partidos(q) : cuadro(q);
     document.querySelectorAll('.nx-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === pestana)));
     document.getElementById('nxLimpiar').classList.toggle('hidden', !busqueda);
@@ -157,13 +175,13 @@
   /** `data` = respuesta del RPC torneos_nodo_publico. Dibuja el torneo dentro de `destino`. */
   window.nodoRenderFinalizado = function (data, destino) {
     const L = NodoLogica;
-    const cat = L.desdeFilas(data.torneo, data.parejas || [], data.instancias || [], data.partidos || []);
-    const res = L.resolverTorneo(cat);
-    actual = { cat, res, pestana: 'zonas', busqueda: '' };
+    const t = L.armar(data);
+    const cat = data.torneo;
+    actual = { t, pestana: 'zonas', busqueda: '' };
 
-    const estado = L.estadoTorneo(cat, res.campeon);
-    const formato = [cat.observacion.trim(), cat.zonas.length ? L.textoFormatos(cat, L.instanciasDelTorneo(cat)) : ''].filter(Boolean).join(' · ');
-    const campeon = res.campeon ? nombrePareja(res.campeon) : data.torneo.campeon;
+    const estado = cat.estado === 'finalizado' ? 'Finalizado' : cat.estado;
+    const formato = [(cat.observacion || '').trim(), t.formatos].filter(Boolean).join(' · ');
+    const campeon = t.campeon;
     const catClase = cat.categoria.toLowerCase();
 
     destino.innerHTML = `<div class="nx">
@@ -172,13 +190,13 @@
         <div class="nx-head">
           <div class="nx-badges">
             <span class="nx-badge nx-${catClase}">${esc(cat.categoria)}</span>
-            <span class="nx-badge ${estado === 'finalizado' ? 'nx-verde' : ''}">${L.nombreEstado(estado)}</span>
+            <span class="nx-badge nx-verde">${estado}</span>
           </div>
-          <h1>${esc(cat.torneo)}</h1>
+          <h1>${esc(cat.nombre)}</h1>
           <div class="nx-datos">
-            ${cat.fechaInicio ? `<span>${icono('calendar')}${L.rangoFechas(cat.fechaInicio, cat.fechaFin)}</span>` : ''}
-            <span>${icono('users')}${cat.parejas.length} parejas</span>
-            ${cat.inscripcion ? `<span>${icono('ticket')}Inscripción ${L.formatoPesos(cat.inscripcion)} por jugador</span>` : ''}
+            ${cat.fecha_inicio ? `<span>${icono('calendar')}${L.rangoFechas(cat.fecha_inicio, cat.fecha_fin)}</span>` : ''}
+            <span>${icono('users')}${t.parejas.length} parejas</span>
+            ${cat.inscripcion ? `<span>${icono('ticket')}Inscripción $${Number(cat.inscripcion).toLocaleString('es-AR')} por jugador</span>` : ''}
             ${cat.premio ? `<span>${icono('trophy')}Premio: ${esc(cat.premio)}</span>` : ''}
           </div>
           ${formato ? `<p class="nx-formato">${icono('info')}<span>${esc(formato)}</span></p>` : ''}
@@ -193,7 +211,7 @@
           <button type="button" id="nxLimpiar" class="hidden" aria-label="Limpiar búsqueda">${icono('x')}</button>
         </label>
         <div class="nx-tabs" role="tablist">
-          ${[['zonas', 'Zonas'], ['partidos', 'Partidos'], ['playoff', 'Playoff']].map(([id, lbl]) =>
+          ${[['zonas', 'Zonas'], ...(t.rankings.length ? [['ranking', 'Ranking']] : []), ['partidos', 'Partidos'], ['playoff', 'Playoff']].map(([id, lbl]) =>
             `<button type="button" role="tab" class="nx-tab" data-tab="${id}">${lbl}</button>`).join('')}
         </div>
         <div id="nxContenido"></div>
@@ -206,9 +224,9 @@
     destino.querySelectorAll('.nx-tab').forEach((b) => b.addEventListener('click', () => { actual.pestana = b.dataset.tab; pintarPestana(); }));
 
     const url = PUBLICA + cat.id;
-    const texto = `${cat.torneo} · Torneos NODO`;
+    const texto = `${cat.nombre} · Torneos NODO`;
     document.getElementById('nxCompartir').addEventListener('click', async () => {
-      if (navigator.share) { try { await navigator.share({ title: cat.torneo, text: texto, url }); } catch { /* canceló */ } return; }
+      if (navigator.share) { try { await navigator.share({ title: cat.nombre, text: texto, url }); } catch { /* canceló */ } return; }
       window.open(`https://wa.me/?text=${encodeURIComponent(`${texto}\n${url}`)}`, '_blank');
     });
     const copiar = document.getElementById('nxCopiar');
