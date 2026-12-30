@@ -216,7 +216,8 @@ async function buscarTorneoNodo() {
       nodoRenderError('No existe ningún torneo de NODO con ese ID.');
       return;
     }
-    nodoRenderTorneo(data);
+    if (data.torneo.estado === 'finalizado') nodoRenderFinalizado(data, nodoStatusEl());
+    else nodoRenderTorneo(data);
   } catch (err) {
     nodoRenderError(err.message || 'Ocurrió un error inesperado buscando el torneo.');
   }
@@ -462,8 +463,8 @@ async function selectNodoTorneo(id) {
   const torneo = (nodoTorneos || []).find((t) => t.id === id);
   if (!torneo) { nodoRenderError('No se encontró ese torneo en el listado.'); return; }
 
-  if (torneo.estado === 'finalizado' || torneo.estado === 'cancelado') {
-    nodoRenderResultado(torneo);
+  if (torneo.estado === 'cancelado') {
+    nodoRenderCancelado(torneo);
   } else {
     nodoRenderLoading();
     try {
@@ -475,7 +476,8 @@ async function selectNodoTorneo(id) {
       if (!res.ok) throw new Error(`El servidor respondió con estado ${res.status}.`);
       const data = await res.json();
       if (!data || !data.torneo) { nodoRenderError('No existe ningún torneo de NODO con ese ID.'); return; }
-      nodoRenderTorneo(data);
+      if (torneo.estado === 'finalizado') nodoRenderFinalizado(data, nodoStatusEl());
+      else nodoRenderTorneo(data);
     } catch (err) {
       nodoRenderError(err.message || 'Ocurrió un error inesperado buscando el torneo.');
     }
@@ -484,101 +486,19 @@ async function selectNodoTorneo(id) {
   nodoStatusEl().scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/**
- * Pinta el resultado de un torneo ya finalizado (o cancelado) usando sólo
- * los datos que ya vinieron en el listado de torneos_nodo_publicos(): no
- * hace falta pedir el detalle en vivo porque un torneo terminado no cambia.
- */
-function nodoRenderResultado(torneo) {
-  const estadoKey = (torneo.estado || '').trim();
-  const estadoLbl = NODO_ESTADO_LABELS[estadoKey] || estadoKey;
-  const estadoPillClass = NODO_ESTADO_PILL_CLASS[estadoKey] || '';
-  const statusEl = nodoStatusEl();
-
-  const headerHtml = `
+/** Torneo cancelado: alcanza con los datos del listado. */
+function nodoRenderCancelado(torneo) {
+  nodoStatusEl().innerHTML = `
     <div class="header">
       <h1>🏆 ${nodoEscapeHtml(torneo.nombre || 'Torneo')}</h1>
       <div class="meta">
         ${torneo.categoria ? `<span class="badge">${nodoEscapeHtml(torneo.categoria)}</span>` : ''}
         <span class="badge">📅 ${nodoFmtFecha(torneo.fecha_inicio)} – ${nodoFmtFecha(torneo.fecha_fin)}</span>
-        ${torneo.premio ? `<span class="badge">🏅 ${nodoEscapeHtml(torneo.premio)}</span>` : ''}
-        <span class="pill ${estadoPillClass}">${estadoLbl}</span>
+        <span class="pill ${NODO_ESTADO_PILL_CLASS.cancelado}">${NODO_ESTADO_LABELS.cancelado}</span>
       </div>
+    </div>
+    <div class="ranking-empty">
+      <div class="icon">🚫</div>
+      <strong>Este torneo fue cancelado.</strong>
     </div>`;
-
-  if (estadoKey === 'cancelado') {
-    statusEl.innerHTML = `
-      ${headerHtml}
-      <div class="ranking-empty">
-        <div class="icon">🚫</div>
-        <strong>Este torneo fue cancelado.</strong>
-      </div>`;
-    return;
-  }
-
-  const duplas = Array.isArray(torneo.duplas) ? torneo.duplas : [];
-  if (duplas.length === 0) {
-    statusEl.innerHTML = `
-      ${headerHtml}
-      <div class="ranking-empty">
-        <div class="icon">🎾</div>
-        <strong>No hay datos de parejas disponibles para este torneo.</strong>
-      </div>`;
-    return;
-  }
-
-  // [jugador1, jugador2, instanciaAlcanzada, {instancia: puntos, ...}]
-  const filas = duplas.map(([j1, j2, instancia, puntosObj]) => {
-    const rank = NODO_INSTANCE_ORDER.indexOf((instancia || '').toLowerCase());
-    const puntos = puntosObj && typeof puntosObj === 'object'
-      ? Object.values(puntosObj).reduce((s, v) => s + (Number(v) || 0), 0)
-      : 0;
-    return { j1, j2, instancia, rank: rank === -1 ? 999 : rank, puntos };
-  }).sort((a, b) => a.rank - b.rank || b.puntos - a.puntos);
-
-  const campeonNorm = (torneo.campeon || '').trim().toLowerCase();
-
-  const filasHtml = filas.map((f, idx) => {
-    const nombre = [f.j1, f.j2].filter(Boolean).join(' / ');
-    const esCampeon = campeonNorm && nombre.trim().toLowerCase() === campeonNorm;
-    const instLbl = NODO_INSTANCE_LABELS[(f.instancia || '').toLowerCase()] || f.instancia || '—';
-    const instPillClass = esCampeon ? 'pos-campeon' : (positionPillClass ? positionPillClass(instLbl) : '');
-    return `
-      <tr${esCampeon ? ' style="background:var(--gold-bg)"' : ''}>
-        <td>${idx + 1}</td>
-        <td><strong>${nodoEscapeHtml(nombre)}</strong>${esCampeon ? ' 🏆' : ''}</td>
-        <td><span class="pill ${instPillClass}">${nodoEscapeHtml(instLbl)}</span></td>
-        <td>${f.puntos}</td>
-      </tr>`;
-  }).join('');
-
-  statusEl.innerHTML = `
-    ${headerHtml}
-
-    ${torneo.campeon ? `
-      <div class="ranking-empty" style="background:var(--gold-bg);border:1px solid rgba(240,180,41,0.35)">
-        <div class="icon">🏆</div>
-        <strong style="color:var(--gold)">Campeón: ${nodoEscapeHtml(torneo.campeon)}</strong>
-      </div>` : ''}
-
-    <div class="kpis">
-      <div class="kpi accent"><div class="val">${torneo.parejas ?? filas.length}</div><div class="lbl">Parejas inscriptas</div></div>
-      <div class="kpi"><div class="val">${Array.isArray(torneo.jugadores) ? torneo.jugadores.length : '-'}</div><div class="lbl">Jugadores distintos</div></div>
-    </div>
-
-    <div class="section-title">Resultado</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Pareja</th>
-            <th>Instancia alcanzada</th>
-            <th>Puntos</th>
-          </tr>
-        </thead>
-        <tbody>${filasHtml}</tbody>
-      </table>
-    </div>
-  `;
 }

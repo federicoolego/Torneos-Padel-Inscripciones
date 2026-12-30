@@ -1,0 +1,104 @@
+/* Detalle de torneo finalizado de NODO: mismos colores y tipografías que nodotorneos.vercel.app */
+.nx {
+  --noche: #042D29; --cancha: #0F6B57; --cancha-suave: #DCEEE8; --vidrio: #F2F6F4; --pelota: #C8DC3C;
+  --n70: rgba(4,45,41,.7); --n60: rgba(4,45,41,.6); --n55: rgba(4,45,41,.55); --n45: rgba(4,45,41,.45); --n10: rgba(4,45,41,.1); --n05: rgba(4,45,41,.05);
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  background: var(--vidrio); color: var(--noche); border-radius: 12px; overflow: hidden; margin-top: 16px;
+  font-family: Barlow, system-ui, sans-serif; font-size: 14px; font-feature-settings: 'tnum' 1; color-scheme: light;
+}
+.nx p, .nx h1, .nx h2 { margin: 0; }
+.nx ul { list-style: none; }
+.nx-ico { width: 16px; height: 16px; flex-shrink: 0; }
+.nx-barra { background: var(--noche); color: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-weight: 600; font-size: 18px; }
+.nx-barra img { width: 36px; height: 36px; object-fit: contain; }
+.nx-body { max-width: 1024px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
+.nx-head { display: flex; flex-direction: column; gap: 8px; }
+.nx-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.nx-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; background: var(--vidrio); color: var(--n70); }
+.nx-badge.nx-damas { background: #FBE4EE; color: #C93A78; }
+.nx-badge.nx-caballeros { background: #E1ECFB; color: #2463C2; }
+.nx-badge.nx-mixto { background: #EEE6FA; color: #7A4BC9; }
+.nx-badge.nx-verde { background: #ecfdf5; color: #065f46; }
+.nx-badge.nx-pelota { background: var(--pelota); color: var(--noche); }
+.nx-head h1 { font-family: var(--display); font-size: 36px; font-weight: 700; line-height: 1; color: var(--noche); }
+.nx-datos { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--n70); }
+.nx-datos span { display: inline-flex; align-items: center; gap: 4px; }
+.nx-formato { display: flex; gap: 6px; font-size: 12px; color: var(--n60); }
+.nx-formato .nx-ico { width: 14px; height: 14px; margin-top: 2px; }
+.nx-acciones { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.nx .nx-acciones button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; padding: 6px 12px; font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
+.nx .nx-btn-compartir { background: #1FA855; color: #fff; }
+.nx .nx-btn-compartir:hover { background: #18914A; }
+.nx .nx-btn-copiar { background: transparent; color: var(--cancha); box-shadow: inset 0 0 0 1px rgba(15,107,87,.3); }
+.nx .nx-btn-copiar:hover { background: var(--cancha-suave); }
+.nx-campeon { display: flex; align-items: center; gap: 12px; background: var(--noche); color: #fff; border-radius: 12px; padding: 16px; }
+.nx-campeon .nx-ico { width: 32px; height: 32px; color: var(--pelota); }
+.nx-campeon-lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .025em; color: rgba(255,255,255,.6); }
+.nx-campeon-nombre { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.25; }
+.nx-buscar { position: relative; display: block; }
+.nx-buscar > .nx-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(4,45,41,.4); }
+.nx .nx-buscar input { width: 100%; border: 0; border-radius: 8px; background: #fff; color: var(--noche); padding: 9px 36px; font: 14px Barlow, system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(4,45,41,.15); outline: none; }
+.nx .nx-buscar input:focus { box-shadow: inset 0 0 0 2px var(--cancha); }
+.nx .nx-buscar button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 4px; color: rgba(4,45,41,.4); cursor: pointer; display: flex; }
+.nx .nx-buscar button.hidden { display: none; }
+.nx-tabs { display: flex; gap: 4px; box-shadow: inset 0 -1px 0 var(--n10); }
+.nx .nx-tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 16px; font: 600 18px var(--display); letter-spacing: .025em; color: var(--n55); cursor: pointer; }
+.nx .nx-tab:hover { color: var(--noche); background: none; }
+.nx .nx-tab[aria-selected="true"] { border-bottom-color: var(--cancha); color: var(--cancha); }
+.nx-grid { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 768px) { .nx-grid { grid-template-columns: 1fr 1fr; } }
+.nx-stack { display: flex; flex-direction: column; gap: 16px; }
+.nx-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--n10); }
+.nx-zona-head { display: flex; align-items: center; justify-content: space-between; background: var(--noche); color: #fff; padding: 8px 12px; }
+.nx-zona-head h2 { font: 700 20px var(--display); }
+.nx-zona-head span { font-size: 12px; color: rgba(255,255,255,.7); }
+.nx-scroll { overflow-x: auto; }
+.nx table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nx thead th, .nx thead th:hover { background: var(--vidrio); color: var(--n60); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .025em; text-align: center; padding: 6px; border: 0; cursor: default; }
+.nx thead th.nx-izq { text-align: left; }
+.nx tbody tr, .nx tbody tr:hover { background: transparent; border-bottom: 1px solid var(--n05); }
+.nx tbody tr:last-child { border-bottom: 0; }
+.nx tbody tr.nx-clasifica { background: rgba(200,220,60,.15); }
+.nx td { padding: 8px 6px; text-align: center; }
+.nx td.nx-pos { width: 32px; font: 700 16px var(--display); color: var(--n70); }
+.nx td.nx-pareja { text-align: left; font-weight: 500; }
+.nx td.nx-pg { font-weight: 600; }
+.nx td.nx-hit { background: rgba(200,220,60,.4); }
+.nx-nota { padding: 6px 12px; font-size: 11px; color: rgba(4,45,41,.5); }
+.nx-grupo { font: 700 20px var(--display); padding: 8px 12px; border-bottom: 1px solid var(--n10); }
+.nx-partido { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--n05); }
+.nx-partido:first-child { border-top: 0; }
+.nx-partido.nx-jugado { background: rgba(236,253,245,.4); }
+.nx-cuando { width: 80px; flex-shrink: 0; font-size: 12px; line-height: 1.25; color: var(--n60); }
+.nx-cuando span { display: block; }
+.nx-cuando .nx-hora { font: 700 16px var(--display); color: var(--noche); }
+.nx-lados { min-width: 0; flex: 1; line-height: 1.375; }
+.nx-lado { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.nx-vs { display: block; font-size: 10px; text-transform: uppercase; color: rgba(4,45,41,.35); }
+.nx .nx-gano { font-weight: 700; color: var(--noche); }
+.nx .nx-perdio { font-weight: 400; color: var(--n55); }
+.nx .nx-vacio { font-style: italic; font-weight: 400; color: var(--n45); }
+.nx .nx-lado.nx-hit, .nx .nx-nombre.nx-hit { background: rgba(200,220,60,.4); border-radius: 4px; padding: 0 4px; }
+.nx-sets { display: flex; gap: 4px; }
+.nx-sets span { display: grid; width: 28px; border-radius: 4px; background: var(--vidrio); padding: 2px 0; text-align: center; line-height: 1.25; }
+.nx-sets b { font-weight: 400; color: rgba(4,45,41,.5); }
+.nx-sets b.g { font-weight: 700; color: var(--noche); }
+.nx-cuadro { overflow-x: auto; padding: 12px; }
+.nx-rondas { display: flex; gap: 16px; }
+.nx-ronda { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.nx .nx-ronda-titulo { margin-bottom: 8px; border-radius: 999px; background: var(--vidrio); padding: 4px 0; text-align: center; font: 700 14px var(--display); text-transform: uppercase; letter-spacing: .025em; color: var(--cancha); }
+.nx-ronda-cruces { display: flex; flex: 1; flex-direction: column; justify-content: space-around; gap: 12px; }
+.nx-cruce { overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px var(--n10); }
+.nx-cruce-jugado { box-shadow: 0 0 0 1px rgba(15,107,87,.3); }
+.nx-final { box-shadow: 0 0 0 2px var(--pelota); }
+.nx-cruce-hora { background: var(--vidrio); padding: 4px 8px; font-size: 11px; color: var(--n60); }
+.nx-fila { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; }
+.nx-fila-gano { border-left: 4px solid var(--pelota); padding-left: 6px; }
+.nx-nombre { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.nx-set { width: 16px; text-align: center; color: var(--n45); }
+.nx-set.g { font-weight: 700; color: var(--noche); }
+.nx-wo { font-size: 11px; font-weight: 700; color: var(--cancha); }
+.nx-sep { margin: 0 8px; border-top: 1px solid var(--n10); }
+.nx-bye { border-radius: 8px; background: rgba(242,246,244,.6); box-shadow: 0 0 0 1px var(--n05); }
+.nx .nx-bye p { padding: 0 8px 6px; font-size: 10px; text-transform: uppercase; color: rgba(4,45,41,.4); }
+.nx-empty { grid-column: 1 / -1; border: 1px dashed rgba(4,45,41,.2); border-radius: 12px; background: rgba(255,255,255,.6); padding: 40px 24px; text-align: center; font: 600 20px var(--display); }
